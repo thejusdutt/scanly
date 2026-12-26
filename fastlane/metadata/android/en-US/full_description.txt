@@ -1,0 +1,26 @@
+Scanly scans paper documents with your camera and turns them into PDF files. Everything runs on your phone. This build has no internet permission, so it cannot upload your scans.
+
+There are no ads, no account, no subscription and no watermark.
+
+Scan
+• Finds the edges of the page and can take the picture by itself
+• Scans many pages in a row
+• Modes for books, ID cards, whiteboards, business cards and QR codes
+• Imports photos and PDF files
+
+Edit
+• Corners, rotation, page order, brightness and contrast
+• Color, greyscale, black and white, and shadow removal
+• Signature, markup and your own watermark
+
+Find and share
+• Offline text recognition (English)
+• Searchable PDF, long image, page images or plain text
+• PDF password with AES-128
+• Folders, tags and search in the recognized text
+
+Protect
+• App lock and document lock with your screen lock
+• Encrypted database for names, tags and recognized text. Page images are kept in private app storage and are not encrypted by the app.
+
+Scans leave the phone only when you share, save or print them.

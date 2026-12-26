@@ -51,6 +51,12 @@ android {
         }
     }
 
+    // A dependency list only Google can decrypt. F-Droid refuses APKs that carry one.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     splits {
         abi {
             isEnable = true
