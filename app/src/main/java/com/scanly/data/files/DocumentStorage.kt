@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,15 +29,23 @@ class DocumentStorage @Inject constructor(
 
     /** Persist a processed page bitmap as JPEG; returns the absolute path. */
     fun savePageImage(documentId: Long, bitmap: Bitmap, quality: Int = 90): String {
-        val file = File(docDir(documentId), "page_${UUID.randomUUID()}.jpg")
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, quality, it) }
-        return file.absolutePath
+        return writeJpeg(File(docDir(documentId), "page_${UUID.randomUUID()}.jpg"), bitmap, quality)
     }
 
     /** Persist the original capture (for later re-cropping). */
     fun saveOriginal(documentId: Long, bitmap: Bitmap): String {
-        val file = File(docDir(documentId), "orig_${UUID.randomUUID()}.jpg")
-        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+        return writeJpeg(File(docDir(documentId), "orig_${UUID.randomUUID()}.jpg"), bitmap, 95)
+    }
+
+    /** compress() reports a full disk by returning false, not by throwing. */
+    private fun writeJpeg(file: File, bitmap: Bitmap, quality: Int): String {
+        val written = FileOutputStream(file).use {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, it)
+        }
+        if (!written) {
+            file.delete()
+            throw IOException("Could not write page image")
+        }
         return file.absolutePath
     }
 

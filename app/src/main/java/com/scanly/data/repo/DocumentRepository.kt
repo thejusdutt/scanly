@@ -97,6 +97,9 @@ class DocumentRepository @Inject constructor(
     /**
      * Re-shoot an existing page in place (Adobe-style "retake"): new original + warp,
      * same document position and filter. Returns the owning document id.
+     *
+     * Here and in every edit below, the old image is deleted only after the new one is
+     * saved and the row points to it, so a full disk or a crash can't lose the page.
      */
     suspend fun replacePage(
         pageId: Long,
@@ -107,8 +110,6 @@ class DocumentRepository @Inject constructor(
         val warped = ImageProcessing.warp(original, quad)
         val processed = ImageProcessing.applyFilter(warped, page.filter)
         if (processed !== warped) warped.recycle()
-        storage.deletePage(page.imagePath)
-        page.originalPath?.let(storage::deletePage)
         val imagePath = storage.savePageImage(page.documentId, processed)
         processed.recycle()
         val originalPath = storage.saveOriginal(page.documentId, original)
@@ -122,6 +123,8 @@ class DocumentRepository @Inject constructor(
                 ocrText = null,
             ),
         )
+        storage.deletePage(page.imagePath)
+        page.originalPath?.let(storage::deletePage)
         touch(page.documentId)
         page.documentId
     }
@@ -145,10 +148,10 @@ class DocumentRepository @Inject constructor(
         }
         val processed = ImageProcessing.applyFilter(base, filter)
         if (processed !== base) base.recycle()
-        storage.deletePage(page.imagePath)
         val newPath = storage.savePageImage(page.documentId, processed)
         processed.recycle()
         dao.updatePage(page.copy(imagePath = newPath, filter = filter, ocrStatus = OcrStatus.NONE))
+        storage.deletePage(page.imagePath)
         touch(page.documentId)
     }
 
@@ -161,7 +164,6 @@ class DocumentRepository @Inject constructor(
         original.recycle()
         val processed = ImageProcessing.applyFilter(warped, page.filter)
         if (processed !== warped) warped.recycle()
-        storage.deletePage(page.imagePath)
         val newPath = storage.savePageImage(page.documentId, processed)
         processed.recycle()
         dao.updatePage(
@@ -172,6 +174,7 @@ class DocumentRepository @Inject constructor(
                 ocrText = null,
             ),
         )
+        storage.deletePage(page.imagePath)
         touch(page.documentId)
     }
 
@@ -193,10 +196,10 @@ class DocumentRepository @Inject constructor(
             return@withContext
         }
         if (out !== src) src.recycle()
-        storage.deletePage(page.imagePath)
         val newPath = storage.savePageImage(page.documentId, out)
         out.recycle()
         dao.updatePage(page.copy(imagePath = newPath, ocrStatus = OcrStatus.NONE, ocrText = null))
+        storage.deletePage(page.imagePath)
         touch(page.documentId)
     }
 
@@ -215,10 +218,10 @@ class DocumentRepository @Inject constructor(
         val matrix = android.graphics.Matrix().apply { postRotate(90f) }
         val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
         if (rotated !== bmp) bmp.recycle()
-        storage.deletePage(page.imagePath)
         val newPath = storage.savePageImage(page.documentId, rotated)
         rotated.recycle()
         dao.updatePage(page.copy(imagePath = newPath, rotationDeg = (page.rotationDeg + 90) % 360))
+        storage.deletePage(page.imagePath)
         touch(page.documentId)
     }
 
@@ -263,10 +266,10 @@ class DocumentRepository @Inject constructor(
             android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG),
         )
         sig.recycle()
-        storage.deletePage(page.imagePath)
         val newPath = storage.savePageImage(page.documentId, out)
         out.recycle()
         dao.updatePage(page.copy(imagePath = newPath))
+        storage.deletePage(page.imagePath)
         touch(page.documentId)
     }
 
