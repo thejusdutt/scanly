@@ -57,22 +57,24 @@ Google Play yet.
 - **Password-protected PDF export** (AES-128) — free here, paywalled elsewhere
 - Export as **PDF or per-page JPEGs** via share sheet / Storage Access Framework
 - Smart auto-naming (`2026-07-02_Scan_001`), rename, no watermark on anything
+- **ID card**, book, whiteboard, business card and QR code modes
+- Folders, tags, markup and PDF import
+- **App lock** and per-document lock with your screen lock
+- **Encrypted database** (SQLCipher) for names, tags and recognized text. Page images sit
+  in app-private storage and are not encrypted by Scanly itself
 
 ## Roadmap
 
-- ID / passport mode (front + back composed onto one page)
-- Folders and tags
 - Additional OCR languages via user-supplied `.traineddata` (SAF import — still no network)
-- Optional encryption at rest (passphrase / biometric)
-- Annotation and markup
+- Encryption at rest for page images
 
 ## Privacy model, concretely
 
 | | foss build | gplay build |
 |---|---|---|
-| INTERNET permission | **none** (CI-enforced) | only for optional ML Kit model fetch & one-time tip |
+| INTERNET permission | **none** (CI-enforced) | ML Kit (Google's text recognition) & one-time tip |
 | Account required | never | never |
-| Analytics / telemetry | none | none |
+| Analytics / telemetry | none | none from Scanly; Google's ML Kit and Play Billing may send Google usage and diagnostic data |
 | Cloud SDKs | none | none |
 | Where scans live | app-private storage on your device | same |
 | How scans leave | only when *you* share or save them | same |
