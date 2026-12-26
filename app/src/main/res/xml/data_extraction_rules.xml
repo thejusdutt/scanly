@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nothing leaves the phone by backup or by a move to a new phone. allowBackup="false" does
+  not stop phone-to-phone transfers on Android 12+. The database and the encrypted settings
+  are also useless on another phone: their key stays in this phone's keystore, and Scanly
+  can't start with settings it can't decrypt.
+-->
 <data-extraction-rules>
-    <!-- Scanned documents are private and stay on-device: exclude from cloud backup. -->
     <cloud-backup>
+        <exclude domain="root" path="." />
         <exclude domain="file" path="." />
         <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
+        <exclude domain="root" path="." />
         <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>
