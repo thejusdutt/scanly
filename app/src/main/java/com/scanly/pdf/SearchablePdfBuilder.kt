@@ -22,6 +22,13 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** AES-128. Without preferAES, PDFBox silently uses RC4 for a 128-bit key. */
+internal fun aesPolicy(password: String) =
+    StandardProtectionPolicy(password, password, AccessPermission()).apply {
+        encryptionKeyLength = 128
+        isPreferAES = true
+    }
+
 /**
  * Builds a multi-page PDF from scanned pages, optionally with an INVISIBLE OCR text layer
  * positioned over each word so the PDF looks like the scan but selects/searches like text.
@@ -57,9 +64,7 @@ class SearchablePdfBuilder @Inject constructor(
                 bmp.recycle()
             }
             if (!password.isNullOrBlank()) {
-                val policy = StandardProtectionPolicy(password, password, AccessPermission())
-                policy.encryptionKeyLength = 128
-                doc.protect(policy)
+                doc.protect(aesPolicy(password))
             }
             output.parentFile?.mkdirs()
             doc.save(output)
