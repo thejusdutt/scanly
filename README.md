@@ -1,4 +1,4 @@
-# Scanly — the open-source, privacy-first document scanner
+# Scanly: open-source, offline document scanner for Android
 
 > Free, ad-free, no-subscription, no-account, **no-cloud** document scanner for Android.
 > Your documents never leave your phone — and in the FOSS build, they provably *can't*.
@@ -11,6 +11,20 @@ and ship scans of your passport and medical records to someone else's servers.
 Scanly is the alternative that should exist: everything runs on-device, nothing is
 gated, no ads, no account, no watermark — and the code is open (MIT) so anyone can
 fork it, ship it, or build on it.
+
+## Download
+
+Scanly is in beta. Get the APK from the
+[**latest release**](https://github.com/thejusdutt/scanly/releases) and open it on
+your phone; Android asks you to allow installs from your browser the first time.
+
+- `arm64`: almost every phone from recent years (about 78 MB)
+- `arm32`: older phones (about 68 MB)
+
+These are debug builds of the `foss` flavor, for testing. A later release may be signed
+with a different key, and Android would then make you uninstall the beta first, which
+deletes its scans. Export anything you want to keep. Scanly is not on F-Droid or
+Google Play yet.
 
 ## Principles (non-negotiable)
 
