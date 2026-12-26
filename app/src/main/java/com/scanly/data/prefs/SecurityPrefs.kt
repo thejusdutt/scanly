@@ -46,7 +46,11 @@ class SecurityPrefs @Inject constructor(
         if (existing != null) return existing.toByteArray(Charsets.US_ASCII)
         val fresh = ByteArray(32).also { SecureRandom().nextBytes(it) }
         val encoded = Base64.encodeToString(fresh, Base64.NO_WRAP)
-        prefs.edit().putString(KEY_DB_PASS, encoded).apply()
+        // commit, not apply: the database is encrypted with this right away, and would be
+        // unreadable for good if the app died before the passphrase reached the disk.
+        check(prefs.edit().putString(KEY_DB_PASS, encoded).commit()) {
+            "Could not store the database passphrase"
+        }
         return encoded.toByteArray(Charsets.US_ASCII)
     }
 

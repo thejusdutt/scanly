@@ -82,8 +82,9 @@ object DbEncryption {
         File(dbFile.parentFile, "$name-wal").delete()
         File(dbFile.parentFile, "$name-shm").delete()
         File(dbFile.parentFile, "$name-journal").delete()
-        dbFile.delete()
-        encrypted.renameTo(dbFile)
+        // rename() replaces the target in one step. Deleting it first would leave a moment
+        // with no database, and a crash there would start the user off with an empty library.
+        check(encrypted.renameTo(dbFile)) { "Could not swap in the encrypted database" }
     }
 
     private fun isPlaintext(file: File): Boolean = runCatching {
