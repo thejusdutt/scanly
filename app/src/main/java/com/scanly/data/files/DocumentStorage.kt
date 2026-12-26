@@ -23,7 +23,12 @@ class DocumentStorage @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
     private val docsDir = File(context.filesDir, "documents").apply { mkdirs() }
-    val exportsDir: File = File(context.filesDir, "exports").apply { mkdirs() }
+
+    /** Copies made for sharing, saving or printing. Kept a day: another app may still read one. */
+    val exportsDir: File = File(context.filesDir, "exports").apply {
+        mkdirs()
+        deleteOlderThan(this, System.currentTimeMillis() - EXPORT_KEEP_MS)
+    }
 
     private fun docDir(documentId: Long) = File(docsDir, documentId.toString()).apply { mkdirs() }
 
@@ -77,4 +82,13 @@ class DocumentStorage @Inject constructor(
     fun deletePage(path: String) { runCatching { File(path).delete() } }
 
     fun deleteDocument(documentId: Long) { runCatching { docDir(documentId).deleteRecursively() } }
+
+    private companion object {
+        const val EXPORT_KEEP_MS = 24L * 60 * 60 * 1000
+    }
+}
+
+/** Deletes the files directly in [dir] that were last written before [cutoffMs]. */
+internal fun deleteOlderThan(dir: File, cutoffMs: Long) {
+    dir.listFiles()?.filter { it.isFile && it.lastModified() < cutoffMs }?.forEach { it.delete() }
 }

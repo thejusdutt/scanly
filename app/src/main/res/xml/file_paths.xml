@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths>
-    <!-- Default app document folder, shared via FileProvider. -->
-    <files-path name="documents" path="documents/" />
+    <!-- Only finished exports are ever shared, never the scans or the cache. -->
     <files-path name="exports" path="exports/" />
-    <cache-path name="cache" path="." />
 </paths>
