@@ -470,7 +470,8 @@ private fun DocumentCard(
                 .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
             contentAlignment = Alignment.Center,
         ) {
-            if (doc.thumbnailPath != null) {
+            // The first page of a locked document is part of what the lock hides.
+            if (doc.thumbnailPath != null && !doc.locked) {
                 AsyncImage(
                     model = doc.thumbnailPath,
                     contentDescription = doc.name,
@@ -584,7 +585,7 @@ private fun DocumentRow(
             },
         ),
         leadingContent = {
-            if (doc.thumbnailPath != null) {
+            if (doc.thumbnailPath != null && !doc.locked) {
                 AsyncImage(
                     model = doc.thumbnailPath,
                     contentDescription = doc.name,

@@ -7,6 +7,7 @@ import com.scanly.data.db.DocumentSummary
 import com.scanly.data.repo.DocumentRepository
 import com.scanly.domain.ImportImagesUseCase
 import com.scanly.domain.ImportPdfUseCase
+import com.scanly.ui.security.DocumentUnlockRegistry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +28,7 @@ class LibraryViewModel @Inject constructor(
     private val repository: DocumentRepository,
     private val importImages: ImportImagesUseCase,
     private val importPdf: ImportPdfUseCase,
+    private val unlockRegistry: DocumentUnlockRegistry,
 ) : ViewModel() {
 
     val query = MutableStateFlow("")
@@ -89,8 +91,13 @@ class LibraryViewModel @Inject constructor(
 
     /** Merge the selected documents, in current list order, into the first one. */
     fun mergeSelected() = viewModelScope.launch {
-        val ordered = documents.value.filter { it.id in selection.value }.map { it.id }
-        repository.mergeDocuments(ordered)
+        val chosen = documents.value.filter { it.id in selection.value }
+        // Merging into an open document would show locked pages without the unlock prompt.
+        chosen.firstOrNull { it.locked && !unlockRegistry.isUnlocked(it.id) }?.let {
+            _message.value = "Open \"${it.name}\" and unlock it before merging"
+            return@launch
+        }
+        repository.mergeDocuments(chosen.map { it.id })
         clearSelection()
     }
 

@@ -312,22 +312,31 @@ class DocumentRepository @Inject constructor(
         touch(targetDocId)
     }
 
-    /** Merge whole documents into the FIRST id; emptied source documents are deleted. */
+    /**
+     * Merge whole documents into the FIRST id; emptied source documents are deleted.
+     * The result is locked when any of them was.
+     */
     suspend fun mergeDocuments(ids: List<Long>): Long? {
         val target = ids.firstOrNull() ?: return null
         for (source in ids.drop(1)) {
-            val pages = dao.getDocumentWithPages(source)?.pages
-                ?.sortedBy { it.orderIndex } ?: continue
+            val from = dao.getDocumentWithPages(source) ?: continue
+            if (from.document.locked) dao.setLocked(target, true)
+            val pages = from.pages.sortedBy { it.orderIndex }
             movePages(pages.map { it.id }, target)
             deleteDocument(source)
         }
         return target
     }
 
-    /** Extract pages into a new document ("split"); returns the new document id. */
+    /**
+     * Extract pages into a new document ("split"); returns the new document id. Pages out
+     * of a locked document stay locked.
+     */
     suspend fun extractPages(pageIds: List<Long>, name: String): Long? {
         if (pageIds.isEmpty()) return null
+        val source = dao.getPage(pageIds.first())?.let { dao.getDocumentWithPages(it.documentId) }
         val docId = createDocument(name)
+        if (source?.document?.locked == true) dao.setLocked(docId, true)
         movePages(pageIds, docId)
         return docId
     }
